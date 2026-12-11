@@ -97,7 +97,7 @@ The interface chip requests DMA channels 0 and 1.
 - Ymir models a six-word FIFO, which matches the six leftover words that `06` copies by hand
   ([ending a transfer](cdblock/data-transfer.md#ending-a-transfer)).
 - Bit 7 of `0x0a00001a` gates DREQ0. The firmware clears it before each sector transfer, and the
-  interface sets it again at the next sector (measured on a console with CDB106).
+  interface sets it again at the next sector.
 
 ## Interface registers
 
