@@ -501,7 +501,11 @@ DMA controller.
   transmit and transmit end, have their enables clear.
 - SCI0's receive error shares its enable with the receive interrupt, which the drive link sets for
   the drive's last byte. In the link's clocked synchronous mode the only receive error is an
-  overrun, and the strobe handler clears SSR0 before every transfer, so none arises.
+  overrun. The strobe handler clears SSR0 before every transfer, so none arises while each strobe
+  is answered before the next. The firmware's own code keeps to that.
+- Code that holds interrupts off across a strobe, as a custom extension can, may leave two
+  transfers queued: the second ends on a full receive register, and with the receive interrupt
+  enabled the overrun is taken as vector 100, a restart. This has not been confirmed on a console.
 - The card checks enable ITU1's and ITU0's capture A as DMA requests for channels 2 and 3, at
   priority 0, so they never interrupt either.
 - Startup clears the user break controller, NMI is tied high
