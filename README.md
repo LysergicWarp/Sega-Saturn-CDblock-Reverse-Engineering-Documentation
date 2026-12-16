@@ -94,7 +94,8 @@ The board, the SH-1 chip, the MPEG cards, the revisions of both firmwares and so
 Small scripts that run what the guides describe. Scripts that need the firmware's tables read them
 from your own dump. The Python scripts use the standard library only and take `--help`, and each
 one's folder holds example files, except `logo/` and `revision/`, which read only your dump, and
-`payload/`, whose inputs are your own dumps and builds of the [example code][emulator-examples].
+`payload/`, whose inputs are your own dumps, disc images and builds of the
+[example code][emulator-examples].
 The `ring/` and `payload/` scripts are in the [emulator's repository][emulator], the `emulator/`
 submodule, beside the harness that uses them.
 
@@ -107,7 +108,7 @@ submodule, beside the harness that uses them.
 | [`scripts/directory/`](scripts/directory/) | `directory.py` builds the file system's table from an ISO 9660 image and runs the file system commands on it, and `make.py` builds example images |
 | [`scripts/drive-link/`](scripts/drive-link/) | `link.py` decodes frames of the drive link written as text |
 | [`scripts/revision/`](scripts/revision/) | `revision.py` names a dump's revision and maps addresses between revisions |
-| [`emulator/scripts/payload/`][emulator-payload] | `payload.py` encodes and decodes extension payloads as the [decoder](docs/cdblock/decoder.md) describes, builds a card ROM from code and decodes the code from a card ROM |
+| [`emulator/scripts/payload/`][emulator-payload] | `payload.py` encodes and decodes extension payloads as the [decoder](docs/cdblock/decoder.md) describes, builds a card ROM from code, decodes or shows the code of a card ROM, and finds disc extensions in disc images |
 
 The commands in this README and in the guides run from this folder, with your dump saved in it as
 `cdb105.bin`. Every script that reads the dump takes its path as an argument, so a dump kept

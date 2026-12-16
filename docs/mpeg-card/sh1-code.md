@@ -118,6 +118,15 @@ point only fills the table's gaps from the firmware's own ROM table, then return
 - Entries 3, 30 and 31 stay empty. They belong to commands `93`, `AE` and `AF`, which the firmware
   runs without the table.
 
+[`payload.py`][emulator-payload] `show` prints a card ROM's code as the loader decodes it: its
+SHA-1, the version, the entry point and the entries the card sets. With a CD-block dump it gives
+the table as the entry point leaves it, each entry from the card or the ROM. For a card dump saved
+as `card.bin`:
+
+```
+python emulator/scripts/payload/payload.py show card.bin cdb105.bin
+```
+
 ## Other entries
 
 Entries 0 to 31 serve the MPEG commands `90..AF` ([MPEG commands](commands.md#routing)). Entries
@@ -213,3 +222,5 @@ version bytes. Code after entry 47 sits `0x28` bytes lower. The
 [revision comparison](../mpeg-firmware-revisions.md#version-2) gives the changes and their effects,
 and the [crosswalk](../mpeg-firmware-revisions.md#crosswalk) maps the card guides' addresses to
 version 2.
+
+[emulator-payload]: https://github.com/LysergicWarp/Sega-Saturn-CDB-Emulator/tree/main/scripts/payload

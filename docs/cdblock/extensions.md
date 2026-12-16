@@ -135,6 +135,16 @@ the result checks out, install its vector table and call it. Only
 | `+0x45` | Compared by the expansion loader |
 | `+4*ID` | Optional per-task resume address ([Hooks](#hooks)) |
 
+[`payload.py`][emulator-payload] `scan` finds the Saturn header in disc images as the
+[header scan](disc-authentication.md#header-scan) does and follows the two fields through this
+loader, to the code it keeps or the check that stops it. It takes the disc as accepted, and its
+lead-out as the image's end. From the repository's top folder, for the cue sheets and images in a
+folder `discs/`:
+
+```
+python emulator/scripts/payload/payload.py scan discs
+```
+
 ### Disc entry
 
 In effect: the entry runs once, inside task 7's extension read, before the request completes.
@@ -758,3 +768,5 @@ kind's hooks.
 ## Unknown
 
 - The complete disc extension layout, and whether any released disc carries one.
+
+[emulator-payload]: https://github.com/LysergicWarp/Sega-Saturn-CDB-Emulator/tree/main/scripts/payload
