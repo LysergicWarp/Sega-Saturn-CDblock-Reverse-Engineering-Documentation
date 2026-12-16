@@ -97,6 +97,10 @@ Entry 74 starts the video transfer at an interval in state 3, and entry 73 the a
   control, the decoded pictures waiting for display. For 2, Sega's VBV and WBC clear, the word
   `0x0f00086a` goes to `0x0a10001a` without bits 12 to 14. For 1, Sega's VBV clear, it goes without
   bits 12 and 13. Both are written twice, five `nop`s apart.
+- In Sega's library, writing bit 13 of `0x0a10001a` as 0 resets the VLD, the variable length decoder,
+  and writing bits 12 and 13 as 0 resets the VBV and the VLD
+  ([references](../references.md#host-command-map)). So bit 12 is most likely the VBV's and bit 14
+  the WBC's.
 - In the movie mode the entry sets the decode bit, then writes `ffdf` twice to `0x0a100018`.
 - DMA channel 2 then sends the video to `0x0a10001e` from the data entry 54 kept, one word per
   video data request (CHCR2 `0x190d`). The state becomes 4 and the flag VSRDY (video stream ready)
@@ -114,6 +118,9 @@ In the transfer state the card marks the stream's first picture and keeps its ti
   and a temporal reference in bits 0 to 9. Type 1 is an I picture and 2 a P picture, as in MPEG-1.
 - The low 6 bits of `0x0a100006` tell which picture is shown. The code compares them with the low 6
   bits of a temporal reference it kept.
+- Bit 14 of `0x0a100006` set means an empty VBV, as Sega's library reads it
+  ([references](../references.md#host-command-map)). The ROM and version 1 of the card's code use
+  only bits 0 to 11.
 - Entry 44 keeps the temporal reference of the stream's first I picture. In a still picture mode
   it skips the read and keeps the low 6 bits of `r1`, where entry 43 leaves the picture rate bits
   of `0x0f00086a`: 16, 32 or 48.

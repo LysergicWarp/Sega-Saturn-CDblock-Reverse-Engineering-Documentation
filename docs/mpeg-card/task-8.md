@@ -137,7 +137,9 @@ Entry 75, `mpeg_interval_status` (`0x0907d0a0`), runs first at each interval.
 The routine at `mpeg_decode_error_recover` (`0x0907f728`) runs first in entries 43, 47 and 50. It
 acts only in the movie mode with status bit 15 clear, the bit capture B turns into VDERR.
 
-- It writes the word `0x0f00086a` without bit 13 to `0x0a10001a`. The kept word does not change.
+- It writes the word `0x0f00086a` without bit 13 to `0x0a10001a`, which resets the variable length
+  decoder ([starting a transfer](video-and-audio.md#starting-a-transfer)). The kept word does not
+  change.
 - It pulses the decode bit, bit 0 of the control word `0x0f000854`: cleared, then set as `95`'s
   decode switch has it, each written to `0x0a100000`.
 

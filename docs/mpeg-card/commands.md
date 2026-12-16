@@ -128,7 +128,8 @@ interval ([task 8's card events](../cdblock/extensions.md#task-8s-card-events)).
 - In a still picture mode with bit 0 of the decode flags set, the decode state stopped, it first
   writes the word `0x0f00086e` without bit 13 to `0x0a10001a`. That word is the one kept for
   `0x0a100020`. Entry 50's routine, which makes the same write before a decode pulse, takes
-  `0x0f00086a`, the word kept for `0x0a10001a`.
+  `0x0f00086a`, the word kept for `0x0a10001a`. Bit 13 as 0 resets the variable length decoder
+  ([starting a transfer](video-and-audio.md#starting-a-transfer)).
 
 ### `98`
 

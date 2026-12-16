@@ -101,6 +101,11 @@ position on the disc.
   communication library sends them from `CDC_MpGetLsi` and `CDC_MpSetLsi`. Both reach the card's
   registers by offset, and `AE` answers the firmware's copy
   ([the other ROM handlers](cdblock/host-commands.md#the-other-rom-handlers)).
+- SBL 6.01's MPEG library uses the two commands on two of the card's registers. To reset the VLD
+  (`resetVld` in `MPG_SYS.C`) it writes the `AE` answer for `0x0a10001a` back without bit 13, and to
+  reset the VBV (`resetVbv` in `MPG_MVE2.C`) without bits 12 and 13
+  ([starting a transfer](mpeg-card/video-and-audio.md#starting-a-transfer)). `MPSYS_IsVbvEmpty` in
+  `MPG_SYS.C` takes a set bit 14 of `0x0a100006` as an empty VBV.
 - Games reach the MPEG card check, `E0` and then `E1`, both subcode 1, through the BIOS routine at
   `0x3174` ([the BIOS and the card](mpeg-cards.md#the-bios-and-the-card)). SBL's `SEGA_SYS.H`
   defines `SYS_CHKMPEG` as a call through its vector at `0x06000274`. Sega's
