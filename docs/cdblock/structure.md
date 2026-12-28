@@ -205,18 +205,24 @@ flowchart TD
   (`0xa3b8`), sets up the card windows at `0x0a100000` and `0x0a180000` and returns a four-bit mask
   that becomes bits 4..7 of word `0x0f000002`. The caller sets hardware flag bit 1, MPEG card
   present, when the mask is zero, which the MPEG commands and `E2` later require.
-- The setup writes `0x6c` to `0x0a100002` and arms DMA channels 2 and 3 to move two zero words each
-  to `0x0a10001e` and `0x0a180000` on the card's video and audio data requests. It enables ITU0's
-  and ITU1's capture A and both of ITU2's captures on falling edges
-  ([card activation](extensions.md#card-activation)). After 120,000 loop passes the test
-  reads back the register and the capture flags.
+- The setup writes `0x7fff` to `0x0a10001a` and enables ITU0's and ITU1's capture A and both of
+  ITU2's captures on falling edges ([card activation](extensions.md#card-activation)). It then
+  writes `0x6c` to `0x0a100002` and 0 to `0x0a10001e` and `0x0a180000`.
+- It arms DMA channels 2 and 3 to move two more zero words each to `0x0a10001e` and `0x0a180000`,
+  one word per falling edge of the card's video and audio data requests. Last it writes `0xffef` to
+  `0x0a100020` and clears ITU2's flags again.
+- After 120,000 loop passes the test reads back the register and the capture flags, writes 0 to
+  `0x0a10001a` and stops the channels.
+- Each DMA transfer clears the capture flag that requested it. Once the channels are armed, the
+  first two edges on a data request line leave its flag clear. A third edge, after both words have
+  moved, leaves it set. The video interrupt has no DMA, so one edge is enough.
 
 | Mask bit | Set when |
 | --- | --- |
 | 0 | `0x0a100002` does not read back `0x6c` |
-| 1 | ITU1 captured no falling edge of TIOCA1, the card's video data request |
+| 1 | ITU1's capture flag is clear: no third falling edge of TIOCA1, the card's video data request |
 | 2 | ITU2 captured no falling edge of TIOCB2, the card's video interrupt `MPEG V IRQ` |
-| 3 | ITU0 captured no falling edge of TIOCA0, the card's audio data request |
+| 3 | ITU0's capture flag is clear: no third falling edge of TIOCA0, the card's audio data request |
 
 - The last check, at `startup_zero_result` (`0x08ec`), always returns 0, so its caller never sets
   hardware flag bit 0.
