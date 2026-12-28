@@ -144,23 +144,36 @@ number. Offsets in this section count from the start of the header.
 ## The BIOS and the card
 
 When the Saturn's CD player starts, the BIOS checks the card, loads the first part of the card's
-player and lets it identify discs.
+player once and lets it identify discs. A boot straight into a game does none of this.
 
 - Card check (BIOS `0x3174`): `E0` subcode 1, then `E1` subcode 1. The BIOS accepts the card when
   the low byte of CR2 is 2. The CD-block firmware leaves 2 there whenever the card checks pass, even
   when the load that follows fails ([MPEG card requests](cdblock/extensions.md#mpeg-card-requests)).
-- Games run the same check through the vector at `0x06000274`, Sega's `SYS_CHKMPEG`, before they
+- Games run the same check through the pointer at `0x06000274`, Sega's `SYS_CHKMPEG`, before they
   start the card with `93` ([command map](references.md#host-command-map)).
 - Page reads (BIOS `0x31f4`): `E2` with filter 0, then `E1` subcode 1. The BIOS needs 3 in the high
   byte of CR2 and exactly the requested number of pages in partition 0 before it reads them.
 - Pages 0 and 1, the header, go to `0x06002000`. The BIOS checks them like a disc's boot area: the
-  `SEGA SEGASATURN ` mark, the size, the security code and the area symbols.
-- Pages 2 and 3, card ROM `0x6000..0x6fff`, go to low work RAM at `0x00200000`.
-- The BIOS calls `0x00200000` when the disc in the drive has a data track but its boot area did not
-  pass, before its own Photo CD and Video CD tests. A nonzero return is the disc type. A disc that
-  boots, an audio CD or an empty drive never reaches the call.
-- The boot-area check returns -2, not a game, for a disc whose product number is `SEGAPLAYER`, so
-  such a disc also goes to the card. The check runs only after
+  `SEGA SEGASATURN ` mark, the security code, the area symbols and the area code blocks that follow
+  the security code. The area is the console's own, so the BIOS loads a card's player only on a
+  console whose area its symbols and its blocks both name.
+- Pages 2 and 3, card ROM `0x6000..0x6fff`, go to low work RAM at `0x00200000` once the header has
+  passed.
+- The BIOS calls `0x00200000` with 0 and 0 when the disc in the drive has a data track but its boot
+  area did not pass, before its own Photo CD and Video CD tests. The low byte of the return is the
+  disc type, or 0 to leave the disc to those tests. A disc that boots, an audio CD or an empty drive
+  never reaches the call.
+- The BIOS also calls `0x00200000` with 1 and a program number, to offer the card a program before
+  loading it from the BIOS ROM. A card that takes the program returns the same number. HSS-0119
+  requests program 5 when it recognizes a disc. Offered 5, it loads its main player with `E2` and
+  does not return.
+- When the CD player finds a game disc, it runs the card check again. Accepting the disc cleared the
+  card's SH-1 code from the CD block, and the check loads it again
+  ([lifetime](cdblock/extensions.md#lifetime)).
+- The CD player's boot-area check returns -2, not a game, for a disc whose product number is
+  `SEGAPLAYER`, so such a disc also goes to the card. The security code and the area have to pass
+  first. The check at power-on or reset does not compare the product number, so a disc already in
+  the drive then boots like a game. Both checks run only after
   [result 4](cdblock/disc-authentication.md#how-the-bios-uses-the-result). Which discs carry that
   product number is unknown.
 

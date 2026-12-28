@@ -108,7 +108,7 @@ position on the disc.
   `MPG_SYS.C` takes a set bit 14 of `0x0a100006` as an empty VBV.
 - Games reach the MPEG card check, `E0` and then `E1`, both subcode 1, through the BIOS routine at
   `0x3174` ([the BIOS and the card](mpeg-cards.md#the-bios-and-the-card)). SBL's `SEGA_SYS.H`
-  defines `SYS_CHKMPEG` as a call through its vector at `0x06000274`. Sega's
+  defines `SYS_CHKMPEG` as a call through the pointer at `0x06000274`. Sega's
   [MPEG part][SEGA-MPEG], section 3.3, has games run it after `04` and an `01` that reports a card,
   and before `93`.
 - `E1` returns a result from 0 to 4 for a disc and two status words for the MPEG card, not a yes or
