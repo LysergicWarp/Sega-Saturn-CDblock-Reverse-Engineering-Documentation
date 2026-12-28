@@ -77,6 +77,9 @@ the two sides this way.
 - The three addresses differ only in address bits 15 and 19. The CD block's connector carries
   `AA2` to `AA5` and `AA12` to `AA14` and no higher address line
   ([board](../board.md#main-board-connector)), so the board cannot tell them apart.
+- The picture data of [`A5`](#a5-get-image) has a register of its own, Sega's MPEGRGB.
+  `CDC_GetMpegPtr` returns `0x25810028` in SBL 6.01 and `0x25818028` in the BIOS's copy of the
+  library. The two differ only in address bit 15, so they should reach the same register.
 
 ## IRQ6 entry
 
@@ -879,6 +882,9 @@ are its x and y, and bit 0 of CR2's low byte writes all window words to the card
   bit 8 is set.
 - Otherwise it writes `0x00fe` to `0x0a100016` and answers the display window's width times its
   height in CR1's low byte and CR2, the height halved while bit 3 of the control word is set.
+- Sega's library takes that product as a count of 16-bit words (`MPG_WIN.C` in SBL 6.01). Outside
+  high definition the width stays doubled ([`A1`](#a1-set-window)), which makes two words per pixel.
+  The Saturn reads them at MPEGRGB ([names](#names)).
 - CR3 and CR4 hold `0a00 0000`, the interface's base address, which the IRQ6 entry leaves in r13.
 
 ## Unknown

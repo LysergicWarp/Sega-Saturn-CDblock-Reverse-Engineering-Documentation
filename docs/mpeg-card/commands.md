@@ -183,8 +183,10 @@ interval ([task 8's card events](../cdblock/extensions.md#task-8s-card-events)).
 - It ANDs the card register `0x0a100000` into `0x0f000852`, which each capture B sets to `ffff`. So
   bit 8 gives the wait response only while it was set in every read `A5` made since the last
   capture B.
-- It answers the display window's width and height in CR3 and CR4. The ROM leaves the interface's
-  address there.
+- It answers the display window's width in CR3 and its height in CR4. Outside high definition
+  [`A1`](../cdblock/host-commands.md#a1-set-window) keeps both doubled and `A5` halves only the
+  height, so CR3 holds twice the width the Saturn set. The ROM leaves the interface's address in CR3
+  and CR4.
 
 ## Image and sector jobs
 
