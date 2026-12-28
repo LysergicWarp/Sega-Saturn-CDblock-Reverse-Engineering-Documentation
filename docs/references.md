@@ -142,8 +142,7 @@ cover the MPEG command range `0x90..0xaf`
 ## Drive emulation
 
 - [Yabause `cd_drive.c`][YAB-CDD] (copyright James Laird-Wah and Theo Berkau) emulates the optical
-  drive at the level of the [link](cdblock/drive.md#link). Its frames hold 11 bytes, their inverted
-  sum and a 13th byte of 0 (`set_checksum`).
+  drive at the level of the [link](cdblock/drive.md#link).
 - Its command switch names `00` nop, `02` seeking ring, `03` read toc, `04` stop disc, `06` read
   data sectors, `08` pause and `09` seek. The firmware stages these bytes as described under
   [commands](cdblock/drive.md#commands), and also sends `06` to play audio.
@@ -167,7 +166,7 @@ cover the MPEG command range `0x90..0xaf`
   `0x0a000004` and `0x0a000008` (command written, response read), `CDIRQU` and `CDMSKU` at
   `0x0a000006` and `0x0a00000a` (bit 4 a sector header). It models a six-word transfer FIFO.
 - [Yabause `ygr.c`][YAB-YGR] raises IRQ6 when the host writes CR4, and IRQ7 when an enabled flag at
-  `0x0a000006` is set. It sends SH-1 accesses from `0x0a100000` on to the MPEG card.
+  `0x0a000006` is set.
 - [libyaul][LIBYAUL-CDB] gives the Saturn-side addresses of the interface registers: the CD block at
   `0x25890000` in its [memory map][LIBYAUL-MAP], with the data transfer register at offset 0, HIRQ
   at 8 and CR1 to CR4 from `0x18` ([host commands](cdblock/host-commands.md#names)).

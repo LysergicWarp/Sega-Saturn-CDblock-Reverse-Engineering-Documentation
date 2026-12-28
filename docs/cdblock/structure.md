@@ -415,8 +415,8 @@ message in r12, the sign-extended class in r8 and the payload low byte in r11.
 Task 8, the MPEG task, sets up an MPEG card register and then dispatches its messages, mostly into
 the MPEG card extension.
 
-- Task 8 writes `0x7fff` to the word register at `0x0a10001a`, which Yabause places on the MPEG
-  card ([board](../board.md#mpeg-card)).
+- Task 8 writes `0x7fff` to the word register at `0x0a10001a`, one of the MPEG card's video
+  registers ([board](../board.md#mpeg-card)).
 - Helper `mpeg_state_clear` (`0xa4d0`) clears 24 longwords at `0x0f000840..0x0f00089f`, then 83
   longwords at `0x090752a0..0x090753eb`, both in descending order. It makes no calls, posts
   nothing, reads no status and returns with T set.

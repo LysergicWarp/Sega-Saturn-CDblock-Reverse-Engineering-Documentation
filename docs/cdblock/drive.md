@@ -161,10 +161,8 @@ python scripts/drive-link/link.py scripts/drive-link/checksum.txt
   check fails.
 - PB2 high on the first strobe sets the byte count to `0x80`. The frame that follows repeats the
   packet already at `0x0f000304` and leaves a staged command pending.
-- Yabause's drive emulation builds its frames the same way: 11 bytes, their inverted sum and a
-  13th byte of 0 ([references](../references.md#drive-emulation)).
-- The reference drive sends its frames this way too. Both sums match and its final byte is `00` in
-  every frame of a startup without a disc.
+- The reference drive sends its frames as in the table: 11 report bytes, their inverted sum and a
+  final byte. Both sums match and the final byte is `00` in every frame of a startup without a disc.
 
 ## Reports
 

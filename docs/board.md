@@ -306,15 +306,18 @@ clock), clocks and the board reset.
 
 - A32 is printed `MVR2`, the same as A34. `MVR6` is missing from the sequence here and present on
   the card connector.
-- B45 is printed `VOF`. The card connector has `VOE` beside its sync lines (E103 B47).
+- B45 is printed `VOF`. The main board's sheet prints this pin as `VOE`
+  ([Schematic Diagram-6][SM], printed pages 23-24), the name on the card connector (E103 B47).
 - B3 `RESET` is the board reset ([clock, reset and mode](#clock-reset-and-mode)).
 
 ## MPEG card
 
-E103 (`N630`, 100 pins) carries the card's bus: the address lines `SA0..SA18` from the SH-1, the
-interface chip's second data bus `SDL0..SDL15`, the strobes `SRD` and `SWRL` and the selects `SCS6`
-and `MACS`. It also carries the card's audio and video to the main board, the reset, and four SH-1
-inputs, whose roles the service manual gives ([SH1 board IC101][SM], printed page 64).
+E103 is a 100-pin card-edge socket, `N630-9523-T005`, Sega part `209-5077` (`CN1` in the
+[parts list][SM], printed page 77). It carries the card's bus: the address lines `SA0..SA18` from
+the SH-1, the interface chip's second data bus `SDL0..SDL15`, the strobes `SRD` and `SWRL` and
+three selects, `SCS6` for the card's ROM, `MVCS` for its video chip and `MACS` for its audio chip.
+It also carries the card's video to the main board, its audio to the interface chip, the reset, and
+four SH-1 inputs, whose roles the service manual gives ([SH1 board IC101][SM], printed page 64).
 
 | SH-1 pin | Function | Signal | Role |
 | --- | --- | --- | --- |
@@ -331,10 +334,23 @@ inputs, whose roles the service manual gives ([SH1 board IC101][SM], printed pag
   the rest of the card ROM from `0x0e005000` ([Get MPEG ROM](cdblock/extensions.md#get-mpeg-rom)).
 - The connector carries the address lines only up to `SA18`, 512 KB. The card cannot tell apart
   addresses that differ above that, so its 512 KB ROM repeats every 512 KB from `0x0e000000`.
-- Yabause sends SH-1 accesses from `0x0a100000` on to the card's registers. The startup card test
-  sets up windows at `0x0a100000` and `0x0a180000`
-  ([reset and startup](cdblock/structure.md#reset-and-startup)), and task 8 writes `0x0a10001a`
-  ([MPEG task](cdblock/structure.md#mpeg-task)).
+- The card's video registers start at `0x0a100000` and its audio registers at `0x0a180000`. The two
+  addresses differ only in `SA19`, which reaches the interface chip (pin 84) but not the card. The
+  card tells them apart by `MVCS` and `MACS`, which the interface chip drives (pins 32 and 33,
+  [service manual][SM], printed page 67).
+- The startup card test writes to both sets of registers
+  ([reset and startup](cdblock/structure.md#reset-and-startup)), and task 8 writes the video
+  register `0x0a10001a` ([MPEG task](cdblock/structure.md#mpeg-task)).
+- The SH-1 drives the address lines, the strobes and `SCS6`. The card drives the four SH-1 inputs
+  above and its video and audio.
+- The card's video, `MVR`, `MVG`, `MVB` and `MVPRT`, reaches VDP2 on the main board as
+  `EXBG0..EXBG23` and `EXON`. `VOE` becomes `MPEGON` there, with a 10K pull-up
+  ([Schematic Diagram-6][SM], printed pages 23-24, and Diagram-2, printed pages 15-16).
+- The card's serial audio, `MABICK`, `MASDATAI` and `MALRCLK`, goes to the interface chip (pins
+  38..40). E101 does not carry it.
+- `FDACK`, from the interface chip, and `WTRS`, from the card, control the transfer of MPEG video
+  frame data ([service manual][SM], printed page 67).
+- `VCCA`, the card's supply, is the board's +5 V VCC.
 
 | Pin | Side A | Side B |
 | --- | --- | --- |
