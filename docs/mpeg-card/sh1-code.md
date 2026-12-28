@@ -2,9 +2,10 @@
 
 ## What it does
 
-The MPEG card's ROM holds two programs. The Saturn runs the Video CD player, and the CD block's
-SH-1 runs the code these guides describe. Once `93` turns the card on, that code handles about half
-of the MPEG commands the Saturn sends.
+The MPEG card's ROM holds code for the Saturn and for the CD block. The Saturn runs the Video CD
+player and, on some cards, a Photo CD player. The CD block's SH-1 runs the code these guides
+describe. Once `93` turns the card on, that code handles about half of the MPEG commands the Saturn
+sends.
 
 - Loading. When the card checks pass, the firmware decodes the code from the card ROM into its own
   RAM and calls its entry point once.

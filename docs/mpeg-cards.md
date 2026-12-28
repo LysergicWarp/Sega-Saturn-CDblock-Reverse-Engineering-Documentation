@@ -2,8 +2,9 @@
 
 The MPEG card adds MPEG video and audio decoding to the Saturn, for Video CD and, on some cards,
 Photo CD. It plugs into the MPEG card connector on the CD block's board. Sega, Hitachi and Victor
-each sold versions of it. Every card holds a 512 KB ROM with two programs: encoded code for the CD
-block's SH-1, and the Video CD player that the Saturn runs.
+each sold versions of it. Every card holds a 512 KB ROM with encoded code for the CD block's SH-1
+and the Video CD player that the Saturn runs. The Hitachi, RG-VC2 and RG-VC20 ROMs also hold Sega's
+Photo CD player.
 
 No ROM content is included. The tables give each known ROM's SHA-1 for identifying a dump.
 [SH-1 code](mpeg-card/sh1-code.md) and the guides it lists follow the card's code for the CD block
@@ -80,8 +81,17 @@ The ROM holds the CD block's code first and the Saturn's code after it.
 | `0x00004` | `0x4ff8` | Encoded SH-1 code |
 | `0x04ffc` | 4 | Zero on every known card |
 | `0x05000` | 256 | Saturn header, starting with `SEGA SEGASATURN ` |
-| `0x05100` | To the end | The Saturn's player software, padded with `0xff` |
+| `0x05100` | `0xd00` | Security code, the same on every known card |
+| `0x05e00` | `0x200` | Area code blocks and the rest of the boot area |
+| `0x06000` | `0x1000` | The player's first part, which [the BIOS loads and calls](#the-bios-and-the-card) |
+| `0x07000` | Varies | Video CD player |
+| `0x30000` | Varies | Photo CD player, on the Hitachi, RG-VC2 and RG-VC20 cards only |
 
+- The Hitachi, RG-VC2 and RG-VC20 cards store both players packed, in the format the BIOS uses for
+  its own packed data. HSS-0119, MK-80310 and RG-VC1 store the Video CD player plain, and it extends
+  past `0x30000`, to `0x54bd7`.
+- `0xff` fills the end of the first part's 4 KB and the space after each player, to the end of the
+  ROM.
 - The first 20 KB is code for the CD block's SH-1. It handles half of the MPEG commands the Saturn
   sends to the CD block. James Laird-Wah (jhl) identified it.
 - The CD-block firmware reads a big-endian length at the start of the card's address space,
@@ -167,6 +177,8 @@ player once and lets it identify discs. A boot straight into a game does none of
   loading it from the BIOS ROM. A card that takes the program returns the same number. HSS-0119
   requests program 5 when it recognizes a disc. Offered 5, it loads its main player with `E2` and
   does not return.
+- The Hitachi, RG-VC2 and RG-VC20 cards request program 5 for a Video CD as well, and 4 for a Photo
+  CD. Offered 4, they load the Photo CD player with `E2`, unpack it and start it.
 - When the CD player finds a game disc, it runs the card check again. Accepting the disc cleared the
   card's SH-1 code from the CD block, and the check loads it again
   ([lifetime](cdblock/extensions.md#lifetime)).
