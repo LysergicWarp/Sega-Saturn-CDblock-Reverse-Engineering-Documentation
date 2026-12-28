@@ -132,6 +132,8 @@ number. Offsets in this section count from the start of the header.
 - Sega's Photo CD Operator boot disc (MK-81681, 1995) carries the same product number and
   peripheral code. It brings its own Photo CD player and its own build of the BIOS's disc
   identification, so a Saturn without a card can show Photo CDs.
+- The Japanese release of that disc is HSS-0121. One copy's header gives version 1.010 and the date
+  1995-06-21. The European disc's gives version 1.002 and 1995-09-12.
 - The RG-VC20 header is one byte short. The fields up to the area symbols are in place, and from
   the peripheral field on every field sits one byte early. The peripheral code is at `0x4f`, the
   title at `0x5f`, and the longwords from `0xe0` read shifted.
