@@ -802,11 +802,14 @@ not written last and then flip the buffer select.
 
 - `status_from_target` (`0x4300`) builds them from the target frame through `toc_track_of_frame`
   (`0x421e`). The lead-out is track `0xaa`, with its control byte from TOC index 102.
-- `status_from_report` (`0x43c4`) builds them from a report with a position. The frame is the
+- `status_from_report` (`0x43c4`) builds them from an ADR 1 report with a position. The frame is the
   current frame, or while reading the last delivered frame `0x0f0002ac` with its top byte in
-  `0x0f00028f`. It also becomes the target. The track (BCD, or `aa`), the relative time as the
-  offset `0x0f000290`, the index and the control byte come from the report. At or past the lead-out
-  while disc authentication owns the drive, the control byte is `0x29`.
+  `0x0f00028f`. It also becomes the target. The track, the index and the control byte come from the
+  report. Its relative time becomes the offset `0x0f000290`, but in the lead-in (track 0) the offset
+  is 0. At or past the lead-out while disc authentication owns the drive, the control byte is
+  `0x29`.
+- The drive reports the track and the index in BCD, and the firmware stores both in binary. A track
+  byte of `aa`, the lead-out, stays as sent, and so does an index byte from `9a` up.
 - A report with another ADR is copied as it is into the next Q record. In host status 3, while not
   reading, the position then moves on by one frame.
 - Both builders write a Q record (control/ADR, track, index with the offset into the track, frame)
