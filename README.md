@@ -206,7 +206,7 @@ python scripts/revision/revision.py cdb105.bin
 | `00` | Get CD Status | Returns the cached status |
 | `01` | Get Hardware Info | Returns the hardware flag from the startup checks, the firmware version (1 in CDB105), version bytes that loaded extensions set and a drive information byte from the TOC read |
 | `02` | Get TOC | Passes the request to task 6, the drive task, which sends the table of contents, 204 words |
-| `03` | Get Session Info | Returns the number of sessions and the end of the disc, or a session's first track and start. On a disc of more than one session the number reads 0, and the end is the furthest lead-out start that the lead-in announces ([the TOC](docs/cdblock/drive.md#the-toc)) |
+| `03` | Get Session Info | Returns the number of sessions and the end of the disc, or a session's first track and start. On a disc of more than one session the end comes from the drive's last report that announces another session ([the TOC](docs/cdblock/drive.md#the-toc)) |
 | `04` | Initialize CD Block | Sets the standby time and other settings, then asks the drive task to pause. With its reset bit it restarts the tasks first |
 | `05` | Open Tray | Passes the request to the drive task, which sends the drive command `0c` |
 | `06` | End Data Transfer | Stops the data transfer and returns how many words moved |

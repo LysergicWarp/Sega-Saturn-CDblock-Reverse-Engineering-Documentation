@@ -406,9 +406,9 @@ The drive never sent `81` or `82`.
   `ffffffff`. The bit stays set until the TOC is cleared, so on such a disc only status code 9
   ends the TOC.
 - `toc_complete` (`0x395e`) restores `A0..A2` from `0x09000200..0x0900020b`: the first session's
-  first track and the last session's last track and lead-out. Byte `0x09000000` becomes the last
-  session's number, and entry 0 the lead-out when no `B0` was seen, with that number in its top
-  byte.
+  first track and the last session's last track and lead-out. Entry 0 becomes the lead-out when no
+  `B0` was seen. Byte `0x09000000` and the top byte of entry 0 always become the last session's
+  number.
 - Task 6 then seeks to 150 plus the frame at `0x09000214` and sets drive state 22. The host status
   stays 0.
 - `0x09000214` is 0 on a single-session disc. Otherwise it holds the second largest next-session

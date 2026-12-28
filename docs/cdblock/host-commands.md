@@ -245,7 +245,7 @@ Both are answered inside the handler and post nothing.
 
 | Session | CR3 and CR4 |
 | --- | --- |
-| 0 | TOC entry 0 (`0x09000064`). Without a `B0` report, the number of sessions in bits 31..24 over the lead-out frame. After one, as on a disc of more than one session, the frame from the last `B0` report's bytes 8..10 with bits 31..24 clear, so the count reads 0 ([the TOC](drive.md#the-toc)) |
+| 0 | TOC entry 0 (`0x09000064`), the number of sessions in bits 31..24 over a frame. Without a `B0` report the frame is the lead-out. After one, as on a disc of more than one session, it is the frame from the last `B0` report's bytes 8..10 ([the TOC](drive.md#the-toc)) |
 | 1 up to the session count (byte `0x09000000`) | The session's first track (byte `0x09000000 + n`) in bits 31..24 over that track's start frame minus 150. A missing track entry gives bits 23..0 of `0x09000214` instead, without the subtraction |
 | Above the count, or a count of `ff` | `ffffffff` |
 
