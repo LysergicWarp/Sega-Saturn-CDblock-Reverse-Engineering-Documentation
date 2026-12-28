@@ -267,6 +267,18 @@ cover the MPEG command range `0x90..0xaf`
   x + (i mod 8). The firmware's ring and task 2 undo exactly this
   ([subcode](cdblock/subcode.md#the-ring)).
 
+## MPEG audio decoder
+
+- [HD814102 preliminary specification, revision 2.0][HD814102-SPEC] (Graphics Communication
+  America, 38 pages): the audio decoder's pins (pages 4-7), control and status registers (pages
+  13-16) and bus, DMA and interrupt timing (pages 29-34). It describes the chip, not the card. The
+  [design notes][HD814102-NOTES] (24 pages) cover its clocks, byte order and transfers. Both are on
+  the site of Tetsuji Oguchi, who [lists the chip][OGUCHI] among his work.
+- [Hitachi Hyoron, vol. 77 no. 10, October 1995][HITACHI-HYORON] (in Japanese), Table 3 (page 696):
+  the MPEG-1 audio decoder HD814102F, the part on the [cards](mpeg-cards.md#boards). Table 2 (page
+  695) gives a video decoder, HD814103FE, a different part from the cards' HD814101FE. It takes one
+  DRAM for NTSC picture sizes and two for PAL.
+
 ## Historical reports
 
 - jhl (James Laird-Wah, also abrasive), 2014-06-30, [original dump report][JHL-1]: CDB105 was first
@@ -335,6 +347,10 @@ cover the MPEG command range `0x90..0xaf`
 [ST040]: https://antime.kapsi.fi/sega/files/ST-040-R4-051795.pdf
 [PAT]: https://patents.google.com/patent/US5627895A/en
 [PAT-RW]: https://patents.google.com/patent/US5502696A/en
+[HD814102-SPEC]: https://www.oguchi-rd.com/HD814102/Rev%202.0/HD814102%20Specification.pdf
+[HD814102-NOTES]: https://www.oguchi-rd.com/HD814102/Design%20Note/HD814102%20Design%20Note.pdf
+[OGUCHI]: https://www.oguchi-rd.com/LSI%20products.php
+[HITACHI-HYORON]: https://www.hitachihyoron.com/jp/pdf/1995/10/1995_10_03.pdf
 [SEGA-CD]: https://www.infochunk.com/saturn/segahtml_en/hard/intr/hon/p03_60.htm
 [SEGA-MPEG]: https://www.infochunk.com/saturn/segahtml_en/prgg/sysg/cdmp/hon/p03_10.htm
 [SEGA-MPEG-FN]: https://www.infochunk.com/saturn/segahtml_en/prgg/sysg/cdmp/hon/p08_10.htm

@@ -50,7 +50,7 @@ Known versions without a public dump:
 
 ## Boards
 
-The cards use three board designs. Every board carries the same two custom chips, the ROM and at
+The cards use three board designs. Every board carries the same two decoder chips, the ROM and at
 least one 512 KB DRAM.
 
 | Board | Assembly | Cards | DRAM |
@@ -61,15 +61,20 @@ least one 512 KB DRAM.
 
 | IC | Part | Package |
 | --- | --- | --- |
-| IC301 | Custom, Sega 315-5745 (Hitachi HD814101FE) | 144-pin QFP |
+| IC301 | MPEG video decoder: Sega 315-5745 (Hitachi HD814101FE) | 144-pin QFP |
 | IC302, IC304 | 256K x 16 DRAM: Hyundai HY514260B or Hitachi HM514260AJ7, HM514260CJ7 | 40-pin SOJ |
 | IC303 | 512 KB mask ROM: Hitachi HN62444BNC or HN62454BNC, Toshiba on 171-7184A | 44-pin PLCC, 40-pin SOP for Toshiba |
-| IC401 | Custom, Hitachi HD814102F | 100-pin QFP |
+| IC401 | MPEG audio decoder: Hitachi HD814102F | 100-pin QFP |
 
+- The service manual's block diagram names IC301 as MPEG video and IC401 as MPEG audio
+  ([service manual][SM], printed pages 11-12). The audio decoder's documents are in the
+  [references](references.md#mpeg-audio-decoder).
 - The newer Hitachi HN62454BNC appears on RG-VC20 and on the PA26 RG-VC2 cards. The 171-7184A
   board takes the Toshiba ROM (Toshiba ID 5Y75-L786).
 - The header's device field reads `MPEG4M` on every card except RG-VC20, which reads `MPEG8M`.
   Both 171-7027B cards carry two DRAMs, so MK-80310 has as much DRAM as RG-VC20 but reads `MPEG4M`.
+- The CD block's window on the card's memory reaches 512 KB, the size of one DRAM
+  ([card memory](cdblock/extensions.md#card-memory)). What the second DRAM holds is unknown.
 
 ## ROM layout
 
@@ -197,3 +202,4 @@ player once and lets it identify discs. A boot straight into a game does none of
 - MAME software list `sat_vccart`, Sega Saturn VideoCD cartridges ([source][MAME-VCC], CC0-1.0).
 
 [MAME-VCC]: https://github.com/mamedev/mame/blob/master/hash/sat_vccart.xml
+[SM]: https://segaretro.org/images/4/4e/Sega_Service_Manual_-_Sega_Saturn_(PAL)_-_013-1_-_June_1995.pdf
