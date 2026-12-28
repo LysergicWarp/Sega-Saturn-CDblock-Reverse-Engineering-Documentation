@@ -101,9 +101,11 @@ interval ([task 8's card events](../cdblock/extensions.md#task-8s-card-events)).
 - It waits while bit 1 of the decode flags or bit 1 or 2 of the register flags `0x0f000897` is
   set. The ROM waits for bit 1 of the register flags only.
 - The sector buffer mode also writes `ffff` to the card register `0x0a100020`.
-- Coming from a still picture mode, it writes `0x0f00086a` without bit 14 to `0x0a10001a` at once.
-  The ROM waits while bit 2 of the register flags is set. The card writes the register again at the
-  end when the new mode is a still picture mode.
+- Coming from a still picture mode, it writes `0x0f00086a` without bit 14 to `0x0a10001a` at once,
+  which most likely clears the decoded pictures waiting for display
+  ([starting a transfer](video-and-audio.md#starting-a-transfer)). The ROM waits while bit 2 of the
+  register flags is set. The card writes the register again at the end when the new mode is a still
+  picture mode.
 - Leaving the sector buffer mode keeps the decoder modes entry 33 sets. The ROM writes back the
   modes from before, with bit 7 set.
 - The scan mode also writes `0x0a10003e`: `dfff` for interlace, `ffff` otherwise.

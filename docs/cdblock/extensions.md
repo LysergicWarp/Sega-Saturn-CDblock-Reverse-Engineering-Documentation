@@ -262,7 +262,9 @@ asks the DMA controller for one word ([board](../board.md#mpeg-card)).
 - The checks take random words from `card_random` (`0xbf94`). The state at `0x090753e8` becomes the
   low word of the state times `0x93a5` (both signed) shifted right 8, plus TCNT4 read as a signed
   word, plus 89.
-- Check 1 fills 16 words at `0x0907539c` with random words and turns them into an MPEG-1 video
+- Check 1 first writes `0x0fff` to `0x0a10001a`, as check 4 does at its end
+  ([card memory](#card-memory)).
+- It fills 16 words at `0x0907539c` with random words and turns them into an MPEG-1 video
   sequence header: start codes `0x000001b3` (sequence header) at +0, `0x000001b5` (extension) at
   +12 and +28, `0x000001b2` (user data) at +16 and `0x000001b8` (group of pictures) at +20.
 - The random size, aspect ratio and picture rate at +4 stay. In the bit rate longword at +8 it sets
@@ -302,7 +304,9 @@ it. The known cards' image and sector jobs use the same window
 - The clear (`card_memory_clear`, `0xc0f4`) writes 0 everywhere. Its result is not checked, so a
   card that stops answering during the clear still passes. Any other wait that runs out, or a word
   read back that differs, fails the check, and the memory is not cleared.
-- After the clear, check 4 writes `0x0fff` to `0x0a10001a` and returns 0.
+- After the clear, check 4 writes `0x0fff` to `0x0a10001a` and returns 0. The value has bits 12 to
+  14 at 0, most likely the video decoder's three reset bits
+  ([starting a transfer](../mpeg-card/video-and-audio.md#starting-a-transfer)).
 
 ### Unused card routines
 

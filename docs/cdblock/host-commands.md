@@ -729,8 +729,10 @@ CR2's low byte and the scan mode from CR3's high byte. Bit 7 of each leaves that
   sets bits 6 and 7 and takes the decode bit from bit 5 of the play flags as `95` left it. The
   control word goes to the card register `0x0a100000`.
 - Coming from a still picture mode, a new mode first writes `0x0f00086a` without bit 14 to
-  `0x0a10001a`, or waits while bit 2 of the register flags is set. The kept word keeps bit 14, so
-  `AE` answers a bit the register no longer has. The rejected mode 2 writes it too.
+  `0x0a10001a`, or waits while bit 2 of the register flags is set. The write most likely clears the
+  decoded pictures waiting for display
+  ([starting a transfer](../mpeg-card/video-and-audio.md#starting-a-transfer)). The kept word keeps
+  bit 14, so `AE` answers a bit the register no longer has. The rejected mode 2 writes it too.
 - Leaving the sector buffer mode writes 0 to `0x0a10001a` and runs entry 33, which sets the MPEG
   state's first values again, as the [card activation](extensions.md#card-activation) does.
 - Timing 0 (VSYNC) sets bit 0 of the mode word, output 0 (VDP2) bit 1. Value 1 clears them.
