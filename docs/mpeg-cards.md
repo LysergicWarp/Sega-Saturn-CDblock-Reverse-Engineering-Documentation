@@ -135,6 +135,12 @@ number. Offsets in this section count from the start of the header.
 - The RG-VC20 header is one byte short. The fields up to the area symbols are in place, and from
   the peripheral field on every field sits one byte early. The peripheral code is at `0x4f`, the
   title at `0x5f`, and the longwords from `0xe0` read shifted.
+- RG-VC20's area symbols are `J` and `T`, but only its Japanese area code block is filled in. The
+  block for `T` is blank, so the BIOS loads its player on Japanese consoles only
+  ([the BIOS and the card](#the-bios-and-the-card)). HSS-0119, with the same symbols, has both
+  blocks.
+- Both RG-VC2 headers hold `BU576B` at `0x4a..0x4f`, after the area symbol. No other card has it,
+  and its meaning is unknown.
 - The two Hitachi headers give `0x00200000` in the longword at `0xf0`. The other cards give 0. The
   BIOS loads the player's first part there whatever the field holds
   ([the BIOS and the card](#the-bios-and-the-card)).
