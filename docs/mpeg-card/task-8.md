@@ -212,9 +212,9 @@ the next sector's data. Entry 51, `mpeg_video_feed` (`0x0907b1c0`), feeds the vi
   for mode 1 and form 1, 2324 for form 2.
 - An odd first byte goes alone to `0x0a180002` as a word's high byte, and so does an odd last
   byte after the words.
-- Entry 72 first reads the audio register `0x0a180008`. Bit 15 clear, bits 12 and 13 both set, or
-  bits 8 to 11 at 0 or 15 set bit 3 of the audio status, Sega's audio illegal, and pulse bit 14
-  through entry 57.
+- Entry 72 first reads the [audio register](video-and-audio.md#audio-register) `0x0a180008`. Bit 15
+  clear, bits 12 and 13 both set, or bits 8 to 11 at 0 or 15 set bit 3 of the audio status, Sega's
+  audio illegal, and pulse bit 14 through entry 57.
 - Otherwise the audio illegal bit is cleared and bit 4 of the register goes to bit 7 of the
   connection flags. With bit 0 set and a new high byte, kept at `0x09075372`, bits 8 to 11 pick a
   value from one of two tables at `0x0907ca74`, by bits 14 and 15, for bits 0 to 3 of the word

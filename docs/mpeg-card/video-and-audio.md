@@ -44,7 +44,7 @@ in task 8 and calls one entry for the state
 - Flags are Sega's MPEG interrupt factors in `0x0f000848`, which `91` reports. A flag whose mask
   bit is set also writes MPST ([card interrupts](../cdblock/extensions.md#card-interrupts)).
 - Bit 0 of the register flags `0x0f000897` ([MPEG flags](../cdblock/host-commands.md#mpeg-flags)) is
-  set while the code writes `0x0a180008`, bit 1 for `0x0a100000`, bit 2 for `0x0a10001a` and bit 3
+  set while the code uses `0x0a180008`, bit 1 for `0x0a100000`, bit 2 for `0x0a10001a` and bit 3
   for `0x0a100022`. The MPEG commands that write the same registers wait while the bit is set.
 - Bit 3 is set only in task 8, while entries 43, 44, 45, 63 and 75 read word 6. A `9F`, or a `98`
   in a still picture mode, that waits for it interrupts task 8
@@ -119,8 +119,8 @@ In the transfer state the card marks the stream's first picture and keeps its ti
 - The low 6 bits of `0x0a100006` tell which picture is shown. The code compares them with the low 6
   bits of a temporal reference it kept.
 - Bit 14 of `0x0a100006` set means an empty VBV, as Sega's library reads it
-  ([references](../references.md#host-command-map)). The ROM and version 1 of the card's code use
-  only bits 0 to 11.
+  ([references](../references.md#host-command-map)). The ROM and both versions of the card's code
+  use only bits 0 to 11.
 - Entry 44 keeps the temporal reference of the stream's first I picture. In a still picture mode
   it skips the read and keeps the low 6 bits of `r1`, where entry 43 leaves the picture rate bits
   of `0x0f00086a`: 16, 32 or 48.
@@ -179,3 +179,60 @@ stream, or a change `9C` asks for.
   ([stream ends](task-8.md#stream-ends)).
 - The audio's move copies the audio timestamp, starts DMA channel 3 and sets the flags ASCHG
   (audio stream switch complete) and AOSTRT.
+
+## Audio register
+
+The word `0x0a180008` is the audio decoder's control register when written and its status register
+when read.
+
+| Bits | Written |
+| --- | --- |
+| 15 | DMA width: 1 for 16 bits, 0 for 8 |
+| 14 | Software reset |
+| 12, 13 | Sampling frequency: 0 44.1 kHz, 1 48 kHz, 2 32 kHz, 3 invalid |
+| 11 | Right channel mute |
+| 10 | Left channel mute |
+| 9 | Input data valid |
+| 8 | Frame synchronization: 1 locks after one header, 0 after headers in three frames in a row |
+| 5, 7 | Reserved for test use, 0 |
+| 4, 6 | Divider of the sampling clock |
+| 0..3 | Divider of the bit rate clock |
+
+| Bits | Read |
+| --- | --- |
+| 14, 15 | Layer: 1 layer III, 2 layer II, 3 layer I, 0 reserved |
+| 12, 13 | Sampling frequency: 0 44.1 kHz, 1 48 kHz, 2 32 kHz, 3 reserved |
+| 8..11 | Bit rate index: 0 free format, 15 invalid |
+| 7 | Input buffer full |
+| 6 | Output buffer full |
+| 5 | Parser's buffer full |
+| 4 | Emphasis |
+| 3 | Output data valid |
+| 2 | Ancillary data coming in |
+| 1 | Stereo |
+| 0 | Frame synchronization locked |
+
+- The bits come from the decoder's preliminary specification, pages 13 to 16
+  ([references](../references.md#mpeg-audio-decoder)). It gives two 8-bit control registers and two
+  8-bit status registers. The word's high byte is the first of each pair and its low byte the
+  second.
+- The specification describes the chip, not the card. The firmware's uses of the register, listed
+  here, agree with it. The firmware reads only bits 0, 4 and 8 to 15.
+- Activation writes `0x8209`: 16-bit DMA, 44.1 kHz, both channels on, input data valid, frame
+  synchronization after three headers and 9 in the bit rate clock's divider
+  ([card activation](../cdblock/extensions.md#card-activation)). Check 3 writes the same word
+  ([card checks](../cdblock/extensions.md#card-checks)).
+- `96` sets the two mutes and the frame synchronization bit
+  ([`96`](../cdblock/host-commands.md#96-set-decoding-method)).
+- Entry 57 pulses the software reset ([capture A](../cdblock/extensions.md#capture-a)).
+- Entry 72 reports audio illegal and pulses the reset for a layer other than I or II, the reserved
+  sampling frequency, or a bit rate index of 0 or 15 ([audio data](task-8.md#audio-data)).
+- When the synchronization is locked, entry 72 sets the bit rate clock's divider from the layer and
+  the bit rate index.
+- Entry 72 copies the emphasis bit to bit 7 of the connection flags. During an audio transfer that
+  bit sets the board's de-emphasis output ([periodic status](../cdblock/drive.md#periodic-status)).
+- HSS-0119's Video CD player mutes both channels when it starts an item, after a scan and when the
+  speed returns to normal. It then reads the register with
+  [`AF`](../cdblock/host-commands.md#ae-and-af) and turns the channels on again when bit 0 is set.
+  The wait has no time limit, so an item with video stays silent on a card that never sets the bit.
+  The player's scan and its recovery from a stalled picture turn the channels on without the wait.

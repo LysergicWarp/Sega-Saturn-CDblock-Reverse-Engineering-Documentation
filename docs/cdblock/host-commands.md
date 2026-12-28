@@ -750,7 +750,9 @@ CR4. Bit 7 of the mute and `ffff` for a timing leave them alone.
 - Bit 3 of the card flags, held while task 8's card events run, gives the wait response. So does
   a mute while bit 0 of the register flags is set.
 - The mute's bits 0, 1 and 2 (right channel, left channel and Sega's fixed bit) go to bits 11, 10
-  and 8 of `0x0f000884`, which goes to the audio register `0x0a180008`.
+  and 8 of `0x0f000884`, which goes to the
+  [audio register](../mpeg-card/video-and-audio.md#audio-register) `0x0a180008`. Bit 8 is the audio
+  decoder's frame synchronization mode.
 - Pause 0 pauses, clearing bit 2 of the mode word. While paused it steps one picture instead: it
   sets bit 2, which entry 40 clears again at the next picture update. 1 releases the pause.
 - Another pause value is Sega's slow playback interval. It goes to `0x0f00088c` and `0x0f00088e`,

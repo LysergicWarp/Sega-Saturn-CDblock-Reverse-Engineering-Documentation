@@ -239,8 +239,8 @@ same job.
   of a 74VHC04 whose resistors it marks not used ([Schematic Diagram-5][SM], printed page 21). The
   main board's parts list marks R157 not used as well (printed page 76), so as listed nothing
   connects `DEEM` to the DAC.
-- The firmware sets PB6 from the pre-emphasis bit of the current track
-  ([periodic status](cdblock/drive.md#periodic-status)).
+- The firmware sets PB6 from the pre-emphasis bit of the current track, or during an MPEG audio
+  transfer from the stream's emphasis bit ([periodic status](cdblock/drive.md#periodic-status)).
 - The interface chip sends the digital CD audio to the main board on `BCK`, `SD` and `LRCK`, where
   it feeds the sound chip.
 
