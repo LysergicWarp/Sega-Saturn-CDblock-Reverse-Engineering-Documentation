@@ -150,7 +150,8 @@ cover the MPEG command range `0x90..0xaf`
   ReadingAudioData, `36` ReadingDataSectors, `46` Idle, `80` LidOpen, `83` NoDisc, and `b2` and `b6`
   (`SeekSecurityRing1` and `SeekSecurityRing2`). Its TOC read (`do_toc`) reports `04`, then `46`.
   `make_ring_status` answers a ring seek with status `b6`, word `44f1`, a frame address and report
-  bytes `09 09 09 09`.
+  bytes `09 09 09 09`. `make_ring_data` fills sectors past the lead-out with data that scrambles to
+  alternating `a8` and `59` bytes so the sector checks pass without storing the logo bitmap.
 - The guides name drive commands and status codes by what the firmware does with them. Yabause's
   names remain only for status codes 1 (Stopped) and 2 (Seeking), which the firmware does not
   explain further. The ring report values are an emulation that the firmware accepts, not a

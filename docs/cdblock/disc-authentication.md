@@ -308,7 +308,17 @@ request to the next.
   frames.
 - In zone 0, a column below 2 gives the first position an offset of 42 frames instead of `21 * c`.
 - In zone 12, the first two positions use `21 * (c mod 39)` and the third `21 * (c mod 19)`.
-- Zones 0 to 14 cover frames 299,300 to 321,349 (66:30:50 to 71:24:49).
+- The 15 zones (0 to 14) span frames 299,300 to 321,349 (66:30:50 to 71:24:49). With the zone 0
+  and zone 12 clamps applied, the sector-check reads fall within frames 299,342 to 320,260 (LBA
+  299,192 to 320,110) and seek phase 2 stays at or below frame 321,300 (71:24:00).
+- On the outer ring, 21 frames is one revolution at constant angular velocity (21 sectors per
+  revolution, about 214.3 RPM at single speed, within the 1.2 to 1.4 m/s linear velocity range at
+  54 to 57.5 mm radius), so stepping by `21 * c` keeps each column radially aligned across tracks.
+  Each zone of 1,470 frames (70 * 21) covers 70 concentric tracks (about 0.112 mm at 1.6 µm pitch),
+  one row of the 17-row logo (about 1.9 mm radially in total). The zone 0 clamp skips the first two
+  revolutions (299,300..299,341) so the 108-frame CIRC (Cross-Interleaved Reed-Solomon Code) delay
+  clears the inner edge of the ring, and the zone 12 clamps keep reads and seeks inside the outer
+  ring boundary.
 - [`positions.txt`][emulator-positions.txt] prints the seek targets and check positions
   for a column wrap and the zone 0 and zone 12 cases.
 
@@ -370,20 +380,30 @@ pattern of two byte values, `a8` for a set bit and `59` for a clear one.
 
 ### Scrambling and interleaving
 
+The optical drive's DSP deinterleaves CIRC frames and the interface chip descrambles bytes
+12..2351 before storing a sector in DRAM. The firmware runs both steps forward in software to
+recover the user bytes in their physical EFM (Eight-to-Fourteen Modulation) track order.
+
 - `sector_rescramble` (`0x8f1c`) applies the CD-ROM scrambler of ECMA-130 Annex B (polynomial
   x^15 + x + 1, first bytes `01 80 00 60`) to raw sector bytes 12..2351, which restores the
   scrambled form the bytes had on the disc. It writes 1,170 words to the scramble buffer from
-  `0x09077c0c`, each with its byte pair swapped. The slot then goes back to the free pool.
+  `0x09077c0c`, swapping each byte pair (`swap.b` at `0x8f50`) because ECMA-130 Clause 13 maps
+  even and odd CD-ROM bytes to the low and high bytes of a 16-bit audio sample while CIRC places
+  the high byte first. The slot then goes back to the free pool.
 - `frame_interleave` (`0x8f70`) copies the whole scramble buffer as 98 frames of 24 bytes into the
   frame buffer. Byte k of a frame goes to offset k of the 24 halfwords at
-  `frame_interleave_offsets` (`0x90d4`), which gives each of the 24 bytes its own position in a
-  frame 3 to 108 frames later.
+  `frame_interleave_offsets` (`0x90d4`), implementing all three delay stages of the ECMA-130
+  Clause 14 CIRC encoder on the 24 user bytes: output position m in `0..11` is delayed
+  `4 * m + 2 + (1 - (m mod 2))` frames (3 to 46), and position m in `12..23` skips the four C2
+  parity slots (`12..15`) for a delay of `4 * (m + 4) + (1 - (m mod 2))` frames (65 to 108).
 - The copy includes the buffer's first 12 bytes, which `sector_rescramble` never writes. They are
   not the sector's sync bytes but whatever the buffer holds, 00 after the startup RAM check. Only
   an oversized disc extension, or loaded code, writes there afterwards
   ([disc extension loader](extensions.md#disc-extension-loader)).
 - The three sectors of a pass start at frames 0, 98 and 196 of the frame buffer. Every position is
-  covered once, so together they form one interleaved stream.
+  covered once, so together they form one interleaved stream. Starting `logo_compare` at frame 196
+  places the maximum 108-frame lookback at frame 88, inside the first sector, so every compared
+  position is filled by the pass's three sectors.
 
 ### Comparison
 
@@ -401,6 +421,35 @@ pattern of two byte values, `a8` for a set bit and `59` for a clear one.
   a column with its mask bit set, and 2 for column 8, which is masked.
 - Eleven bad columns in a row stop the walk. The good columns counted so far still count.
 - 85 or more good columns add 1 to the check score.
+- `logo_column_sizes` is periodic with period 49 columns, summing to 408 user bytes (17 EFM
+  frames). Under ECMA-130 Clause 15 each EFM frame is 588 channel bits (12 * 49): 27 bits of sync,
+  17 bits of subcode, 204 bits for the first 12 user bytes, 68 bits for 4 C2 parity bytes, 204 bits
+  for the second 12 user bytes and 68 bits for 4 C1 parity bytes. Dividing 17 frames (9,996 channel
+  bits) into 49 equal bins gives a uniform column width of 204 channel bits (12 EFM symbol
+  periods), about 6.25 mm along the track across all 106 columns. Counting user symbols in each
+  204-bit bin (sampling each 17-bit symbol 6 channel bits from its start, near the middle of its
+  14-bit EFM word) reproduces all 106 entries: columns of 12 bytes lie inside a 12-byte user block,
+  columns of 8 cross a C2 parity block, and columns of 5 or 6 cross the C1 parity, sync and subcode
+  boundary between frames.
+- Tracing all 884 compared bytes back through `frame_interleave` and `sector_rescramble` places 870
+  bytes in raw offsets `24..2347`, the 2,324-byte user payload of a CD-ROM XA mode 2 form 2 sector,
+  and 14 bytes outside it: seven unwritten sync bytes (`0..3` and `8..10` of sector 2), one header
+  byte (`14` of sector 1), four subheader bytes (`22..23` of sector 1 and `16..17` of sector 2) and
+  two form 2 EDC bytes (`2350..2351` of sector 0). Every one of the 93 unmasked columns holds none
+  of those 14 bytes, the 12 masked columns with m = 1 hold one each (columns 17, 19, 22, 28, 31,
+  32, 40, 55, 64, 78, 87 and 101), and column 8 (m = 2) is the only column holding two (sector 1
+  byte 14 and sector 2 byte 0). The mask therefore subtracts each column's exact count of
+  non-payload bytes before halving, and shows that ring sectors use mode 2 form 2 framing. That
+  agrees with `disc_auth_start` (`0x8510`) clearing the `04` initialization flags to 0, under which
+  `task5_sector_checks` (`0x4788`) verifies the duplicated mode 2 subheader, skips P and Q
+  correction on form 2 sectors (leaving bytes `2076..2347` as user data) and delivers form 2
+  sectors even with EDC errors ([decoder status](sector-reads.md#decoder-status)).
+- Because a column passes when at least (n - m) / 2 bytes match, rounded down, a stream alternating
+  `a8` and `59` meets the threshold for either bit value in every column, and still clears the
+  85-column pass threshold when non-payload bytes do not match. Drive emulators such as Yabause
+  (`make_ring_data` in `cd_drive.c`, [drive emulation](../references.md#drive-emulation)) rely on
+  this property to pass the sector checks without storing the logo bitmap. This affects only the
+  sector comparison and does not address the command `02` seek reports from the drive.
 - [`sectors.txt`][emulator-sectors.txt] runs one pass on sectors from a raw disc image.
   [`full-check.txt`][emulator-full-check.txt] runs whole checks on sectors `make.py` builds
   from the logo bitmap with a chosen number of good columns per pass, which shows the 85-column
@@ -654,12 +703,12 @@ in its class 7 mailbox slot until task 7 next waits.
   reported as an authentication input ([references](../references.md#historical-reports)).
   Yabause's drive emulation answers every ring seek with the same word and bytes, which pass the
   checks ([references](../references.md#drive-emulation)).
-- What the column mask marks. Some masked columns hold bytes the scrambler never writes or bytes of
-  a sector header, others do not.
-- Whether the checked frames are the ring visible on the data side of Saturn discs. The ring is
-  reported to span roughly LBA 297,700 to 328,300, which contains the checked frames (LBA 299,192
-  to 320,110, an LBA being the frame address less 150). Its data is reported as `A8h` for the mark
-  and `59h` for the background, the bytes the comparison expects for set and clear bits
+- Direct physical correlation between the checked frames and the ring visible on the data side of
+  Saturn discs. The firmware's CIRC encoding, 204-channel-bit grid and 21-sector revolution step
+  match a physical EFM mark on the disc track, and published reports place the visible ring at
+  roughly LBA 297,700 to 328,300 (containing the checked sectors, LBA 299,192 to 320,110, where an
+  LBA is the frame address less 150) with `A8h` for the mark and `59h` for the background, the
+  bytes the comparison expects for set and clear bits
   ([references](../references.md#prior-community-work)).
 - What status bit 3 of a lead-in report means, which the 30-track flag weighs. The share of such
   reports may be the "subcode stuff in the TOC region" that jhl reported for a super system disc.

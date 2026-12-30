@@ -616,10 +616,13 @@ extension that goes through it.
 - What the drive's reports on the authentication seeks measure. jhl reported that track wobble
   data from the drive is also used, and these reports may carry it
   ([references](docs/references.md#historical-reports)).
-- Whether the sector checks read the ring visible on the data side of Saturn discs. Published
-  reports place the ring around the checked positions and describe the same two byte values, and
-  a Sega patent describes a visible SEGA mark made of pits that is compared with stored data. This
-  suggests they do ([references](docs/references.md)).
+- Direct physical correlation between the checked frames and the ring visible on the data side of
+  Saturn discs. The firmware's scrambling, frame interleaving, uniform channel-bit columns and
+  21-sector revolution step match a physical mark on the disc track, published reports place the
+  visible ring around the checked positions with the same two byte values, and a Sega patent
+  describes a visible SEGA mark made of pits that is compared with stored data
+  ([disc authentication](docs/cdblock/disc-authentication.md#sector-checks),
+  [references](docs/references.md)).
 - What the decoder's status bits and control values mean in detail.
 - What some drive commands do inside the drive.
 - What the interface chip does when the Saturn reads transfer data faster than the SH-1 side
