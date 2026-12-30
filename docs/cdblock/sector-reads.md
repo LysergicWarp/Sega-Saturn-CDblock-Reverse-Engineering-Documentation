@@ -68,7 +68,7 @@ flowchart TD
 | Retry count | `0x0f000263` | CR4 low byte of `04` ([retry rules](#retry-rules)) |
 | Decoder flags | `0x0a000006` | Bit 4 the sector pulse, set when the interface finds a sector header, bit 5 a subcode frame and bit 6 with it a subcode block start ([subcode](subcode.md#frames)). An enabled flag raises IRQ7 ([board](../board.md#interrupts)). The pulse handler writes `0xffef`, task 5 writes the word back without bits 5 and 6 |
 | Decoder enables | `0x0a00000a` | The same bits |
-| Decoder control | `0x0a00001a` | Low three bits 2 at a read start, 7 once locked, 0 when stopped. Bit 7 is cleared before each transfer. Ymir models bit 7 as the interface's gate for DREQ0 ([board](../board.md#dma-requests)) |
+| Decoder control | `0x0a00001a` | Low three bits 2 at a read start, 7 once locked, 0 when stopped. Bit 7 gates DREQ0 and is cleared before each transfer ([DMA channel 0](#dma-channel-0)) |
 | Decoder status | `0x0a00001c` | Read for each sector, its low byte kept at queue `+6` |
 
 The names of the `04` settings are Sega's (`CDC_CdInit`, [references](../references.md#sega-documentation)).
@@ -169,6 +169,9 @@ decoder flags with their enables into `0x0f0006de`. Bit 4 is the sector pulse
   `0x436d`, after reading CHCR0 to clear TE ([SH7034 notes](../sh7034.md#dma-channel-0)). The slot
   moves from `+12` to `+13`.
 - Without a prepared slot it writes CHCR0 = `0x4368`, which turns the channel off.
+- Bit 7 gates DREQ0, the interface's request for each word ([board](../board.md#dma-requests)).
+  After it is cleared in the middle of a sector, one more word arrives. The interface sets it again
+  at the next sector, whose words fill the rest of the count.
 - The end of a transfer enters DEI0 (`dma0_end`, `0x5b38`, vector 72) on the stack `0x0f0009a8`.
   It keeps the decoder status's low byte at `+6`, moves the transferred slot from `+13` to `+14`,
   starts the next transfer and posts `05840010`.
@@ -421,7 +424,6 @@ connection through `connection_clear` (`0x54f0`) for `ff`, and writes `0x40`, ES
 
 ## Unknown
 
-- What the decoder flags other than 4, 5 and 6, the decoder control values 2 and 7 and bit 7 of the
-  control mean.
+- What the decoder flags other than 4, 5 and 6 and the decoder control values 2 and 7 mean.
 - What the decoder status bits report. Task 5 treats `0x01`, `0x02` and `0x04` as errors for mode 1,
   form 1 and form 2, `0x20` as an error for every mode, and bit 6 as a mode byte to replace.

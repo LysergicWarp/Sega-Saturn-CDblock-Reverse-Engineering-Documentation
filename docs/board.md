@@ -120,7 +120,8 @@ described where the firmware uses it.
 - Ymir keeps the two low bits of `0x0a00000c`, so it drops the card's 8, and neither emulator gives
   the register a function ([references](references.md#interface-chip-emulation)).
 - Also without a known function: bit 3 of `0x0a000002`, and bits 8 and 12 of `0x0a00001a`, which
-  CDB106 sets on boards with the 20-pin drive ([drive strap](firmware-revisions.md#drive-strap)).
+  CDB106 sets on boards with the 20-pin drive. They can also read as 1 on boards strapped for the
+  21-pin drive ([drive strap](firmware-revisions.md#drive-strap)).
 
 ## Optical drive
 

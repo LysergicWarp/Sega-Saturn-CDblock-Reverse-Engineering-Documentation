@@ -320,6 +320,9 @@ cover the MPEG command range `0x90..0xaf`
   RF chip, the DSP and the servo microcontroller in the optical drive, apart from the CD block's
   SH-1 and YGR ([#38][SX-P38]).
 - [srg320, partial CDB105 disassembly][SRG-CDB] for FPGA development ([#58][SX-P58]).
+- [srg320, Saturn_hw][SRG-HW], the repository that holds it, also has logic analyser captures of a
+  Saturn's chips and buses. The decoder control values in
+  [firmware revisions](firmware-revisions.md#drive-strap) include one measured by srg320.
 - [Rings of Saturn][RINGS] rebuilds a Saturn System Disc, which it says disabled the copy
   protection and booted burned games from any CD-R. For the ring it cites a 2008
   [redump.org thread][REDUMP]. After a featureless transition at roughly LBA 297,000..297,700, the
@@ -369,6 +372,7 @@ cover the MPEG command range `0x90..0xaf`
 [SX-P58]: https://segaxtreme.net/threads/saturn-cd-block-rom-dumped-again.24610/post-180707
 [SX-P60]: https://segaxtreme.net/threads/saturn-cd-block-rom-dumped-again.24610/post-183433
 [SRG-CDB]: https://github.com/srg320/Saturn_hw/tree/main/CDB
+[SRG-HW]: https://github.com/srg320/Saturn_hw
 [RINGS]: https://github.com/AlexIII/rings-of-saturn
 [REDUMP]: http://forum.redump.org/topic/3367/sega-saturn-cp-talk/
 [Sophia]: https://www.prototopia.net/threads/sophia-systems-segasaturn-programming-box-taisen-cable-hss-0107-system-link.304/

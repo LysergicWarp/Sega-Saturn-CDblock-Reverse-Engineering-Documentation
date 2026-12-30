@@ -181,7 +181,11 @@ The interface setup at `0x07e0` clears the interface registers at reset. CDB105 
 - PC0 low: the register gets 0, as in CDB105. PC0 high: it gets `0x1100`, bits 8 and 12.
 - The other documented writes to `0x0a00001a` change only bits 0..2, 4, 6 and 7
   ([sector reads](cdblock/sector-reads.md), [periodic status](cdblock/drive.md#periodic-status)),
-  so bits 8 and 12 stay as set until the next reset.
+  so the firmware does not change bits 8 and 12 again until the next reset.
+- Bits 8 and 12 can read as 1 with PC0 low too. The register then reads `0x11c7` during a sector and
+  `0x1147` once bit 7 is cleared, not `0x00c7` and `0x0047`. The cause is unknown.
+- A [capture by srg320][SRG-REG1A] shows the same values: the firmware reads
+  `0x11c7` and writes back `0x1147`. The board, the drive and the firmware revision are not given.
 - On a CDB106 machine with a 20-pin drive, pin 87 of the SH-1 (PC0) is tied to +5 V instead of
   ground. CDB106 boards normally use 21-pin drives ([SegaXtreme #41][SX-P41]). PC0 is therefore
   high only with the 20-pin drive. Otherwise it is tied to ground with the rest of Port C
@@ -246,3 +250,4 @@ CDB104 uses CDB105 addresses. For CDB106 and YGR022 (`revision.py` maps any addr
 [MAME]: https://github.com/mamedev/mame/blob/master/src/mame/sega/saturn_cdb.cpp
 [CDB104]: https://segaxtreme.net/resources/cdb104.463/
 [SX-P41]: https://segaxtreme.net/threads/saturn-cd-block-rom-dumped-again.24610/post-178458
+[SRG-REG1A]: https://github.com/srg320/Saturn_hw/blob/main/CDB/logs%2040MHz/REG1A%20disable%20DREQ0.PNG
