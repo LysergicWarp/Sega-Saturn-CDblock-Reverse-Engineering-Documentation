@@ -107,7 +107,7 @@ between two interrupts leave no symbol behind.
 | --- | --- |
 | Below 85 | Hunting again |
 | 85..425 | 1 |
-| 426..5525 | 1 + (difference - 85) / 340, four quotient bits |
+| 426..5525 | 1 + (difference - 85) / 340 rounded down, at most 16 |
 | Above 5525 | Hunting again |
 
 - The frame advances by that count and wraps at 98. A wrap starts the next pack with the symbol at
