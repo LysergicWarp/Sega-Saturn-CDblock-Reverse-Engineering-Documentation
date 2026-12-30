@@ -285,10 +285,10 @@ product number `SEGASYSTEM` and maker ID `SEGA TP `, so once it passes, every th
 takes the shortcut and Sega's own `SEGA ENT` discs do not. Its table of contents has 10 tracks, so
 it does not set the any-ID gate.
 
-KD02's only program sits in its boot area. It shows `COMPLETED`, waits until the drive reports the
-tray open and restarts the BIOS's startup through BIOS vector `0x06000268` without resetting the
-console. The remembered ID then serves the disc inserted next, as the KD02 instructions describe
-([references](../references.md#historical-reports)). The BIOS
+KD02's only program sits in its boot area. It shows `COMPLETED` and waits until the drive reports
+the tray open. It then starts the BIOS's CD player through the pointer at `0x06000268`, without
+resetting the console. The remembered ID then serves the disc inserted next, as the KD02
+instructions describe ([references](../references.md#historical-reports)). The BIOS
 [compares only the low byte](#how-the-bios-uses-the-result) of the `0x0104` result.
 
 ## Authentication seeks
