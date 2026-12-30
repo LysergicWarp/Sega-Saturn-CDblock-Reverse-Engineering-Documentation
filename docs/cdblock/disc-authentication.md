@@ -675,6 +675,8 @@ checked in the same run, but its sector message stays in task 7's mailbox.
 - Task 7 wakes once more for that message, with no sector past the cursor.
 - `partition_slot` (`0x506c`) then returns slot `ff`, from which `0x8a7e` computes the sector
   address `0x09092900`, beyond the buffer. The check goes on from there as the next sector.
+- On boards with a separate SH-1 the buffer repeats there ([board](../board.md#memory-areas)). That
+  sector starts 208 bytes into slot 32 and ends in slot 33.
 - Every known revision has this code ([firmware revisions](../firmware-revisions.md)).
 - The file system's sector handling has the same race
   ([file system](file-system.md#bugs-and-oddities)).

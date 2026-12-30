@@ -187,8 +187,9 @@ flowchart TD
 - `startup_bsc` (`0x0574`) sets the bus state controller for the buffer DRAM and the interface chip
   ([SH7034 notes](../sh7034.md#bus-state-controller)).
 - A preliminary stride probe, `startup_dram_probe` (`0x0708`), starts the DRAM refresh and touches
-  one word every 512 bytes up to `0x09080000..0x09080001`, past the 512 KB buffer. How the board
-  decodes that address is unknown.
+  one word every 512 bytes up to `0x09080000..0x09080001`, past the 512 KB buffer. On boards with a
+  separate SH-1 the buffer repeats there, so that address reads its first word again
+  ([board](../board.md#memory-areas)).
 - RAM or interface failures set the diagnostic words at `0x0f000000` and `0x0f000002` and bit 7 of
   the hardware flag `0x0f00027d`, Sega's hardware error bit. Up to three attempts run, and a later
   pass overwrites earlier results. Failure does not stop startup.

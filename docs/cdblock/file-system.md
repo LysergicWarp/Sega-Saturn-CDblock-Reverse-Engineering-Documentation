@@ -271,8 +271,10 @@ Task 7 places `71`'s file ID against the window.
 - A directory sector that task 5 completes while task 7 parses the previous one is parsed in the
   same run, but its notification stays in the mailbox. Task 7 wakes for it with partition f empty,
   `partition_slot` (`0x506c`) returns slot `ff`, and the parse would read a sector at `0x09092900`,
-  beyond the 512 KB buffer. Task 7's
-  [sector check](disc-authentication.md#a-sector-message-left-behind) has the same race.
+  beyond the 512 KB buffer. On boards with a separate SH-1 the buffer repeats there
+  ([board](../board.md#memory-areas)), so the data would come from slot 32, starting 224 or 232 bytes
+  into it. Task 7's [sector check](disc-authentication.md#a-sector-message-left-behind) has the same
+  race.
 - Read File of an interleaved file ends its frame range before the file's end, as
   [above](#read-file).
 - On a disc of more sessions whose last session has no `B0` report, the root request reads an

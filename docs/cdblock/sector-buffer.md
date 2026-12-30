@@ -434,9 +434,10 @@ sectors from the disc. Task 13 does the work, and `67` reports how it ended.
 - `52` reads the partition when task 4 runs, not when the command arrives. Accepted while task 13
   holds the sector lock during a move out of the same partition, it counts past the partition's new
   end, follows a link of `ff` and reads the header of slot `ff` at `0x09092900 + 15`, beyond the
-  512 KB buffer. One sector past the end counts slot `ff` as a sector, so `53` answers one sector
-  too many. Two or more leave size `ffffff`. The [file system](file-system.md#bugs-and-oddities)
-  has the same kind of race.
+  512 KB buffer. On boards with a separate SH-1 the buffer repeats there
+  ([board](../board.md#memory-areas)), so the byte read is byte 223 of slot 32. One sector past the
+  end counts slot `ff` as a sector, so `53` answers one sector too many. Two or more leave size
+  `ffffff`. The [file system](file-system.md#bugs-and-oddities) has the same kind of race.
 - `52` clears the partition's end only for get sector length 0. Sega describes the disconnection
   for every length.
 - `52` with count 0 or a get sector length above 3 frees the sector lock without having taken it,

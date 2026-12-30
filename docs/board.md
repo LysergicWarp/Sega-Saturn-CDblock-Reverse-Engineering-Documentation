@@ -40,6 +40,12 @@ select pin used for another function.
 
 - The address pins A0..A21 drive the board's `SA0..SA21` lines and the data pins D0..D15 the
   `SDH0..SDH15` bus, which the DRAM and the interface chip share.
+- The DRAM's nine address pins are on `SA1..SA9`. With the firmware's 9-bit row shift they carry
+  address bits 1..18 ([SH7034 notes](sh7034.md#bus-state-controller)). Higher bits do not reach the
+  DRAM, so reads see the same 512 KB 32 times over, through `0x09ffffff`.
+- Whether a write above `0x0907ffff` reaches the buffer is unknown. The DRAM's write enable is
+  `DSWR` from the interface chip (pin 87), which also has `SA19..SA21`. How YGR022 decodes addresses
+  above the buffer is unknown too.
 - The firmware's bus settings and the access time of each area are in the
   [SH7034 notes](sh7034.md#bus-state-controller).
 
