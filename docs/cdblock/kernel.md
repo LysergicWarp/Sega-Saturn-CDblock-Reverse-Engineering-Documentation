@@ -209,8 +209,10 @@ mask 6 and calls `message_store` (`0x11be`).
   validated.
 - An empty slot increments the destination's count at `+7`. An occupied slot is overwritten without
   incrementing, so an unconsumed message of the same class is lost.
-- Class bit 7 bypasses the record `+3` source filter. A null slot or a source mismatch raises the
-  diagnostic trap.
+- The destination's source filter, record `+3`, is checked first. A message passes when the filter
+  is 0, when its class has bit 7 set, or when its class equals the filter or the destination's own
+  ID. Any other class raises the diagnostic trap with r0 2.
+- A null slot word raises the diagnostic trap with r0 3.
 - The destination joins its ready queue only when it is in state 1 with `+6` zero. The service
   returns to its caller without switching tasks. Interrupt handlers switch afterwards through
   `task_requeue_current` (`0x102e`).
