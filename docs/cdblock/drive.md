@@ -878,23 +878,25 @@ seek answers and matching sectors, for a drive that:
 - answers each ring seek on the first try with values that pass, as Yabause's emulation does
   ([ring seek](#ring-seek)),
 
-with each SH-1 instruction taking one cycle. With no sectors before the frame sent, the first two
-pass before the pulse locks, task 5 misses the target and the read is sent again, from the same
-frame and then earlier, four times in all. The check then makes 20 moves instead of 8.
+with the cycles of instructions, memory accesses and interrupts counted ([the
+clock][emulator-clock]). With no sectors before the frame sent, the first two pass before the pulse
+locks, task 5 misses the target and the read is sent again, from the same frame and then earlier,
+four times in all. The check then makes 20 moves instead of 8.
 
 | Timing | One at a time | All together | Outside |
 | --- | --- | --- | --- |
 | Sector period at double speed | 6,660.5 to 6,672.4 µs | The same | No read locks: result 0 at the read error, about 1 s after `E0` |
-| Strobe spacing | 3,389 to 10,256 cycles (169 to 513 µs) | 3,390 to 10,246 cycles | Below: a transfer still running at the next strobe. Above: a frame longer than a sector period |
-| Seek | Up to 0.96 s | Up to 0.33 s | Result 3 at the timeout |
+| Strobe spacing | 3,548 to 10,256 cycles (177 to 513 µs) | 3,548 to 10,246 cycles | Below: a transfer still running at the next strobe. Above: a frame longer than a sector period |
+| Seek | Up to 0.96 s | Up to 0.32 s | Result 3 at the timeout |
 
 - One at a time moves one timing with the others at 1/150 s, 200 µs and 1/15 s. All together holds
   for every combination of the ends of the three ranges.
 - The sector range is the pulse tolerance, widened slightly by when the handler reads TCNT4.
-  Near its ends the lock takes more pulses, so reads are sent up to eleven times and each seek has
+  Near its ends the lock takes more pulses, so reads are sent up to twelve times and each seek has
   less time.
-- The lowest strobe spacing is a byte's 3,200 cycles plus the 189 cycles the handler takes to start
-  the transfer. Real instruction timing raises it.
+- The lowest strobe spacing is a byte's 3,200 cycles plus the 348 cycles from the strobe until the
+  handler starts the transfer. The emulator does not count DRAM refresh or the bus cycles of DMA
+  transfers.
 
 A drive that lands a few frames before the frame it is sent to gives the pulse lock those sectors
 before the target. Landing 4 frames before it, each read is taken at the first try away from the
@@ -914,4 +916,5 @@ the firmware was written is not known, nor where real drives fall inside them.
 - How often the drive strobes, and how often it starts frames with a disc turning.
 
 [emulator]: https://github.com/LysergicWarp/Sega-Saturn-CDB-Emulator
+[emulator-clock]: https://github.com/LysergicWarp/Sega-Saturn-CDB-Emulator/blob/main/docs/clock.md
 [emulator-seeks.txt]: https://github.com/LysergicWarp/Sega-Saturn-CDB-Emulator/blob/main/scripts/ring/seeks.txt
