@@ -114,7 +114,7 @@ or runs an extension. The kernel serves all of these paths.
 | `0x09000000..0x0907ffff` | 512 KB CD-buffer DRAM |
 | `0x09000000..0x09000063` | Byte 0 the last session's number, byte k the first track of session k |
 | `0x09000064..0x090001ff` | TOC: entry n at `0x09000064 + 4*n` with control/ADR in bits 31..24 over a frame address. Tracks 1..99, then `A0` (first track in bits 23..16), `A1` (last track) and the lead-out at `0x090001fc`. Entry 0 holds the session count in bits 31..24 over the frame from the last `B0` report, or without a `B0` report over the lead-out ([Drive](drive.md#the-toc)) |
-| `0x09000200..0x09000217` | First `A0`, latest `A1` and `A2`, previous session's `A1`, and the two largest next-session starts |
+| `0x09000200..0x09000217` | First `A0`, latest `A1` and `A2`, previous session's `A1`, the largest next-session start and the one it replaced |
 | `0x09000218..0x0900022f` | Two Q records of the current position |
 | `0x09000230 + n*0x930` | Raw sector slots, n below 202 |
 | `0x09074210..0x09074e0f` | File system table: 256 records of 12 bytes ([file system](file-system.md#the-table-and-the-window)) |

@@ -411,14 +411,19 @@ The drive never sent `81` or `82`.
   number.
 - Task 6 then seeks to 150 plus the frame at `0x09000214` and sets drive state 22. The host status
   stays 0.
-- `0x09000214` is 0 on a single-session disc. Otherwise it holds the second largest next-session
-  start of the `B0` reports: the last session's start when the last session's lead-in has a `B0`
-  report too. Without one it holds the start of the session before the last, or 0 on a disc of two
-  sessions. A start of `ff:ff:ff` counts as frame 755,040, larger than any other.
+- `0x09000214` is 0 on a single-session disc. Otherwise it holds the next-session start that was the
+  largest until the one at `0x09000210` replaced it. The starts rise from session to session, so it
+  is the last session's start when the last session's lead-in has a `B0` report too. Without that
+  report it is the start of the session before the last, or 0 on a disc of two sessions. A start of
+  `ff:ff:ff` counts as frame 755,040, larger than any other.
 - The same frame sets where [task 7's requests](#requests-from-task-7) 0 and 3 read and seek, so
   the file system reads the volume descriptor at 166 frames past it
   ([file system](file-system.md#multi-session-discs)). Disc authentication scans the last session's
   first track instead ([first sectors](disc-authentication.md#first-sectors)).
+- On a pressed disc the last session has no `B0` pointer (Multisession Compact Disc Specification
+  1.0, December 1995, section III.2.1.3). On a CD-R closed to further sessions it has either none or
+  one with the start `ff:ff:ff` (ECMA-394, section 5.5.2). On an open CD-R its `B0` pointer holds
+  the next possible start.
 - Yabause's emulation answers command `03` with status `04` and then `46`
   ([references](../references.md#drive-emulation)).
 

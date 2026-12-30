@@ -184,13 +184,16 @@ a mode 2 sector and at `+16` otherwise. The step decides what happens next:
 ### Multi-session discs
 
 Sega describes the last session's volume descriptor. The firmware reads the one at frame 166 plus
-`0x09000214`, the second largest next-session start from the TOC's `B0` reports
-([the TOC](drive.md#the-toc)).
+`0x09000214`, the next-session start that was the largest in the TOC's `B0` reports until a larger
+one replaced it ([the TOC](drive.md#the-toc)).
 
 - When the last session's lead-in has a `B0` report too, that frame is the last session's start, so
   the root comes from the last session.
 - Without one it is the start of the session before the last, 0 on a disc of two sessions, so the
   root comes from the session before the last.
+- The Multisession Compact Disc Specification 1.0 leaves the `B0` pointer out of a pressed disc's
+  last session ([the TOC](drive.md#the-toc)). On a pressed disc that follows it, the root therefore
+  always comes from the session before the last.
 - Disc authentication scans the last session's first track either way
   ([first sectors](disc-authentication.md#first-sectors)).
 
@@ -279,5 +282,5 @@ Task 7 places `71`'s file ID against the window.
 ## Unknown
 
 - Whether the sector race happens with real drive timing.
-- Whether the lead-in of a disc's last session has a `B0` report, which decides the session whose
-  volume descriptor the root request reads.
+- Whether released multi-session discs follow the specification and have no `B0` report in the last
+  session's lead-in. The report decides the session whose volume descriptor the root request reads.

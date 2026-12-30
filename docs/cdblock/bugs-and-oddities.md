@@ -21,13 +21,14 @@ What host software can run into.
 | `52` during a move, `0x59c0` | `52` reads the partition when task 4 runs. Accepted while task 13 holds the sector lock for a move out of the same partition, it counts past the new end and reads the header of slot `ff`, beyond the 512 KB buffer. `53` then answers one sector too many, or `ffffff` when the count ran two or more sectors past | [Bugs and oddities](sector-buffer.md#bugs-and-oddities) |
 | A timer expiry after the check, `disc_auth_timeout` (`0x77e6`) | `timer_cancel` leaves an expiry the timer has already posted in task 7's mailbox. When the 20 seconds of a disc check run out while task 7 finishes it, as in the 3.5 second countdown for a remembered disc, task 7 takes the message after completion with no request active. It stores result 3 over the accepted result and closes the delivery gate | [A timer expiry left behind](disc-authentication.md#a-timer-expiry-left-behind) |
 | An oversized disc extension, `disc_extension_collect` (`0x1a38`) | The encoded length is not checked against the 9 KB area. A longer extension is collected and decoded on into disc authentication's sector-check buffers, and the loader's clears stop at the area's end | [Disc extension loader](extensions.md#disc-extension-loader) |
-| Multi-session discs, `0x39da` | `0x09000214` keeps the second largest next-session start of the `B0` reports. Unless the last session's lead-in has a `B0` report too, the seek after the TOC and the root request's volume descriptor come from an earlier session, while disc authentication scans the last one | [Multi-session discs](file-system.md#multi-session-discs) |
+| Multi-session discs, `0x39da` | `0x09000214` keeps the next-session start that was the largest in the `B0` reports until a larger one replaced it. Unless the last session's lead-in has a `B0` report too, the seek after the TOC and the root request's volume descriptor come from an earlier session, while disc authentication scans the last one. The Multisession Compact Disc Specification 1.0 leaves that `B0` pointer out on pressed discs | [Multi-session discs](file-system.md#multi-session-discs) |
 | `96`, `0xa85e`, and `97`, `0xa99c` | Where Sega documents the wait response, `96` in video state 6 and `97` in the movie mode with VSYNC timing, the ROM answers with the status response. `96` skips only the pause and still sets the freeze | [`96`](host-commands.md#96-set-decoding-method), [`97`](host-commands.md#97-send-decode-sync) |
 | The subcode frame count, `0x5d02..0x5d08` | One frame is 85..425 counts, 255 early to 85 late. An interrupt more than 85 counts late counts two frames and moves the block's later symbols one place on | [Counting frames](subcode.md#counting-frames) |
 
 - The `52` race needs only a host that sends `52` before a move out of the same partition ends.
 - Whether task 2 is ever held past a whole pack, which the full-turn decode needs, is unknown.
-- Whether the last session of released multi-session discs has a `B0` report is unknown.
+- Whether released multi-session discs follow the specification and have no `B0` report in the last
+  session is unknown.
 - Whether a disc check on a console ever runs close enough to its 20 seconds to leave the timer
   expiry behind is unknown.
 
